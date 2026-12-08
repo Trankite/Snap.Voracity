@@ -63,7 +63,7 @@ namespace Common.Source.Service.Streams.Open
             }
             catch (Exception exception)
             {
-                return FailedByException(exception, exception is not IOException);
+                return ExceptionCapture(exception, exception is not IOException);
             }
             return GradualStatus.Completed;
         }

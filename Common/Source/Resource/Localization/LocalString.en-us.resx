@@ -118,18 +118,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ServiceTerminalSupportQRCodeGeneratorHelp" xml:space="preserve">
-    <value>{0}Content
-{1}Saving path
-{2}File format [Svg|Csv]
-{3}Foreground (#000000)
-{4}Background (#FFFFFF)
-{5}Pixel size (5)
-{6}Padding (20)
-{7}Version [1-40]
-{8}Encoder [1-Number,2-Letter,3-Byte]
-{9}Error correction level (M) [L-low,M-medium,Q-high,H-highest]
-{10}Mask pattern [1-8]
-{11}Open the path [True|False]</value>
+    <value>{0}Content&#10;{1}Saving path&#10;{2}File format [Svg|Csv]&#10;{3}Foreground (#000000)&#10;{4}Background (#FFFFFF)&#10;{5}Pixel size (5)&#10;{6}Padding (20)&#10;{7}Version [1-40]&#10;{8}Encoder [1-Number,2-Letter,3-Byte]&#10;{9}Error correction level (M) [L-low,M-medium,Q-high,H-highest]&#10;{10}Mask pattern [1-8]&#10;{11}Open the path [True|False]</value>
   </data>
   <data name="ServiceTerminalSupportQRCodeGeneratorFullName" xml:space="preserve">
     <value>Generate QR code</value>
@@ -156,13 +145,7 @@
     <value>Print to console</value>
   </data>
   <data name="ServiceTerminalSupportConsoleHelpHelp" xml:space="preserve">
-    <value>{0}Command name
-Usage syntax of commands
-Use "&amp;" to separate commands
-Use "-" to specify options
-Use "--" to enable a switch
-Use """ to concatenate content
-Use "\" to escape symbols</value>
+    <value>{0}Command name&#10;Usage syntax of commands&#10;Use "&amp;" to separate commands&#10;Use "-" to specify options&#10;Use "--" to enable a switch&#10;Use """ to concatenate content&#10;Use "\" to escape symbols</value>
   </data>
   <data name="ServiceTerminalSupportConsoleInvokeHelp" xml:space="preserve">
     <value>{0}Command content</value>
@@ -186,24 +169,16 @@ Use "\" to escape symbols</value>
     <value>[{0}] Cancel Upvote</value>
   </data>
   <data name="ServiceTerminalHoyolabGameStaminaContent" xml:space="preserve">
-    <value>Stamina {0} / {1}
-Wait {2} Hours {3} Minutes</value>
+    <value>Stamina {0} / {1}&#10;Wait {2} Hours {3} Minutes</value>
   </data>
   <data name="ServiceTerminalHoyolabUserMissionInfoContent" xml:space="preserve">
-    <value>Coin: {0}
-Today: {1}
-Sign: {2} / 1
-View: {3} / 3
-Upvote: {4} / 5
-Share: {5} / 1</value>
+    <value>Coin: {0}&#10;Today: {1}&#10;Sign: {2} / 1&#10;View: {3} / 3&#10;Upvote: {4} / 5&#10;Share: {5} / 1</value>
   </data>
   <data name="ServiceTerminalSupportExceptionUnlawfulParameter" xml:space="preserve">
-    <value>Unlawful Parameter
-Use "Help &lt;Command&gt;" Access Details</value>
+    <value>Unlawful Parameter&#10;Use "Help &lt;Command&gt;" Access Details</value>
   </data>
   <data name="ServiceTerminalSupportExceptionNotFindDefaultToken" xml:space="preserve">
-    <value>No Hoyolab account
-Please login and try again</value>
+    <value>No Hoyolab account&#10;Please login and try again</value>
   </data>
   <data name="ServiceTerminalSupportExceptionNotFindToken" xml:space="preserve">
     <value>No account found: "{0}"</value>
@@ -212,8 +187,7 @@ Please login and try again</value>
     <value>No game account found: "{0}"</value>
   </data>
   <data name="ServiceTerminalHoyolabForumSignHelp" xml:space="preserve">
-    <value>{0}Community's GID [1-Honkai 3,2-Genshin,3-Honkai 2,4-Tearsof Themis,5-GrandVilla,6-Honkai:StarRail,8-Zenless Zone Zero]
-{1}Hoyolab account identity</value>
+    <value>{0}Community's GID [1-Honkai 3,2-Genshin,3-Honkai 2,4-Tearsof Themis,5-GrandVilla,6-Honkai:StarRail,8-Zenless Zone Zero]&#10;{1}Hoyolab account identity</value>
   </data>
   <data name="ServiceTerminalHoyolabForumSignFullName" xml:space="preserve">
     <value>Section sign</value>
@@ -243,64 +217,43 @@ Please login and try again</value>
     <value>Welfare sign</value>
   </data>
   <data name="ServiceTerminalHoyolabForumDetailHelp" xml:space="preserve">
-    <value>{0}Post identity
-{1}Check login state [True|False]
-{2}Hoyolab account identity</value>
+    <value>{0}Post identity&#10;{1}Check login state [True|False]&#10;{2}Hoyolab account identity</value>
   </data>
   <data name="ServiceTerminalHoyolabForumDetailFullName" xml:space="preserve">
     <value>Browse posts</value>
   </data>
   <data name="ServiceTerminalHoyolabForumNewsHelp" xml:space="preserve">
-    <value>{0}Number of posts
-{1}Section identity
-{2}Sorting type [0-Auto,1-Reply,2-Posting]</value>
+    <value>{0}Number of posts&#10;{1}Section identity&#10;{2}Sorting type [0-Auto,1-Reply,2-Posting]</value>
   </data>
   <data name="ServiceTerminalHoyolabForumNewsFullName" xml:space="preserve">
     <value>Post list</value>
   </data>
   <data name="ServiceTerminalHoyolabForumShareHelp" xml:space="preserve">
-    <value>{0}Post identity
-{1}Hoyolab account identity</value>
+    <value>{0}Post identity&#10;{1}Hoyolab account identity</value>
   </data>
   <data name="ServiceTerminalHoyolabForumShareFullName" xml:space="preserve">
     <value>Share post</value>
   </data>
   <data name="ServiceTerminalHoyolabForumUpvoteHelp" xml:space="preserve">
-    <value>{0}Post identity
-{1}Cancel the upvote [True|False]
-{2}Hoyolab account identity</value>
+    <value>{0}Post identity&#10;{1}Cancel the upvote [True|False]&#10;{2}Hoyolab account identity</value>
   </data>
   <data name="ServiceTerminalHoyolabForumUpvoteFullName" xml:space="preserve">
     <value>Upvote post</value>
   </data>
   <data name="ServiceTerminalSupportExceptionUnknownOperation" xml:space="preserve">
-    <value>Unknown command: "{0}"
-Use "Help" Access Details</value>
+    <value>Unknown command: "{0}"&#10;Use "Help" Access Details</value>
   </data>
   <data name="ServiceTerminalSupportExceptionMissingParameter" xml:space="preserve">
-    <value>Missing Parameter
-Use "Help &lt;Command&gt;" Access Details</value>
+    <value>Missing Parameter&#10;Use "Help &lt;Command&gt;" Access Details</value>
   </data>
   <data name="ServiceTerminalCycleHelp" xml:space="preserve">
-    <value>{{0}}Input content
-Use "{0}" to exit the current state
-Use "{1}" access details</value>
+    <value>{{0}}Input content&#10;Use "{0}" to exit the current state&#10;Use "{1}" access details</value>
   </data>
   <data name="ServiceTerminalSupportFormulaCycleFullName" xml:space="preserve">
     <value>Calculator</value>
   </data>
   <data name="ServiceTerminalSupportFormulaCycleHelp" xml:space="preserve">
-    <value>Operator precedence
-[1] Assign [=,+=,-=,*=,/=]
-[2] OR [|,||]
-[3] AND [&amp;,&amp;&amp;]
-[4] Comparison [&gt;,&gt;=,&lt;,&lt;=,==,!=]
-[5] ADD and SUB [+,-]
-[6] MUL and DIV [*,/]
-[7] Exponent [^]
-[8] NOT [!]
-[8] Percentage [%]
-[9] Function [func(n,m)]</value>
+    <value>Operator precedence&#10;[1] Assign [=,+=,-=,*=,/=]&#10;[2] OR [|,||]&#10;[3] AND [&amp;,&amp;&amp;]&#10;[4] Comparison [&gt;,&gt;=,&lt;,&lt;=,==,!=]&#10;[5] ADD and SUB [+,-]&#10;[6] MUL and DIV [*,/]&#10;[7] Exponent [^]&#10;[8] NOT [!]&#10;[8] Percentage [%]&#10;[9] Function [func(n,m)]</value>
   </data>
   <data name="ServiceFormulaVerifyMissingOperand" xml:space="preserve">
     <value>The operator "{0}" has insufficient available operands</value>
@@ -330,9 +283,7 @@ Use "{1}" access details</value>
     <value>Token login</value>
   </data>
   <data name="ServiceTerminalHoyolabLoginUserLoginHelp" xml:space="preserve">
-    <value>{0}MID
-{1}SToken
-{2}Guid</value>
+    <value>{0}MID&#10;{1}SToken&#10;{2}Guid</value>
   </data>
   <data name="ServiceTerminalHoyolabLoginUserLoginGetDeviceFp" xml:space="preserve">
     <value>Initiate a device fingerprint request</value>
@@ -368,23 +319,19 @@ Use "{1}" access details</value>
     <value>QR code status: {0}</value>
   </data>
   <data name="ServiceTerminalHoyolabGameSignContent" xml:space="preserve">
-    <value>Signed: Success
-[{0}/{1}] {2} × {3}</value>
+    <value>Signed: Success&#10;[{0}/{1}] {2} × {3}</value>
   </data>
   <data name="ServiceTerminalEHentaiEHentaiDownloadFullName" xml:space="preserve">
     <value>EHentai download</value>
   </data>
   <data name="ServiceTerminalEHentaiEHentaiDownloadHelp" xml:space="preserve">
-    <value>{0}Gallery link
-{1}ipb_member_id</value>
+    <value>{0}Gallery link&#10;{1}ipb_member_id</value>
   </data>
   <data name="ServiceTerminalEHentaiEHentaiLoginFullName" xml:space="preserve">
     <value>EHentai login</value>
   </data>
   <data name="ServiceTerminalEHentaiEHentaiLoginHelp" xml:space="preserve">
-    <value>{0}ipb_member_id
-{1}ipb_pass_hash
-{2}igneous</value>
+    <value>{0}ipb_member_id&#10;{1}ipb_pass_hash&#10;{2}igneous</value>
   </data>
   <data name="ServiceTerminalEHentaiEHentaiLoginSuccess" xml:space="preserve">
     <value>The account data has been updated</value>

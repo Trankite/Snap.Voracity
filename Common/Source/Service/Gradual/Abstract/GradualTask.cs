@@ -28,7 +28,7 @@ namespace Common.Source.Service.Gradual.Abstract
             }
             catch (Exception exception)
             {
-                Status = FailedByException(exception);
+                Status = ExceptionCapture(exception);
             }
         }
 
@@ -47,7 +47,7 @@ namespace Common.Source.Service.Gradual.Abstract
             }
             catch (Exception exception)
             {
-                Status = FailedByException(exception);
+                Status = ExceptionCapture(exception);
             }
             finally
             {
@@ -57,12 +57,12 @@ namespace Common.Source.Service.Gradual.Abstract
 
         protected abstract GradualStatus RetryOverride();
 
-        protected GradualStatus FailedByException(Exception exception, bool isFaulted = default)
+        protected GradualStatus ExceptionCapture(Exception exception, bool isFaulted = default)
         {
-            return FailedByException(exception.DispatchCapture(), isFaulted);
+            return ExceptionCapture(exception.DispatchCapture(), isFaulted);
         }
 
-        protected GradualStatus FailedByException(ExceptionDispatchInfo? exceptionDispatchInfo = default, bool isFaulted = default)
+        protected GradualStatus ExceptionCapture(ExceptionDispatchInfo? exceptionDispatchInfo = default, bool isFaulted = default)
         {
             if (exceptionDispatchInfo.IsNotNull())
             {

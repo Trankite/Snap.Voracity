@@ -58,7 +58,7 @@ namespace Common.Source.Web.EHentai.Download
                 if (response.Body.IsNull())
                 {
                     WriteMessage(response.GetExceptionMessage());
-                    return FailedByException(response.CapturedException);
+                    return ExceptionCapture(response.CapturedException);
                 }
                 foreach (string imageUrl in response.Body.Images)
                 {
