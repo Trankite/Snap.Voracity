@@ -1,4 +1,5 @@
-﻿using Common.Source.Resource.Localization;
+﻿using Common.Source.Model.Collection;
+using Common.Source.Resource.Localization;
 using Common.Source.Service.Streams.Text.Interface;
 using Common.Source.Service.Terminal.Abstract;
 using Common.Source.Service.Terminal.Interface;
@@ -45,7 +46,7 @@ namespace Common.Source.Service.Terminal.EHentai
         {
             try
             {
-                EHentaiTokenManage.Update(ehentaiToken);
+                EHentaiTokenManage.Manager.UpsertAndSave(ehentaiToken);
             }
             catch (Exception exception)
             {

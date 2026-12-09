@@ -23,13 +23,13 @@ namespace Common.Source.Extension
         [DebuggerStepThrough]
         public static DyadicSpan<T> FirstSplit<T>(this ReadOnlySpan<T> span, ReadOnlySpan<T> values, IEqualityComparer<T>? comparer = default)
         {
-            return TryGetIndexOf(span, values, out int index, comparer) ? span.SplitAt(index, values.Length) : new DyadicSpan<T>(span, default);
+            return TryGetIndex(span, values, out int index, comparer) ? span.SplitAt(index, values.Length) : new DyadicSpan<T>(span, default);
         }
 
         [DebuggerStepThrough]
         public static DyadicSpan<T> LastSplit<T>(this ReadOnlySpan<T> span, ReadOnlySpan<T> values, IEqualityComparer<T>? comparer = default)
         {
-            return TryGetLastIndexOf(span, values, out int index, comparer) ? span.SplitAt(index, values.Length) : new DyadicSpan<T>(span, default);
+            return TryGetLastIndex(span, values, out int index, comparer) ? span.SplitAt(index, values.Length) : new DyadicSpan<T>(span, default);
         }
 
         [DebuggerStepThrough]
@@ -39,31 +39,25 @@ namespace Common.Source.Extension
         }
 
         [DebuggerStepThrough]
-        public static bool TryGetIndexOf<T>(this ReadOnlySpan<T> span, T value, out int index, IEqualityComparer<T>? comparer = default)
+        public static bool TryGetIndex<T>(this ReadOnlySpan<T> span, T value, out int index, IEqualityComparer<T>? comparer = default)
         {
             return (index = span.IndexOf(value, comparer)) >= 0;
         }
 
         [DebuggerStepThrough]
-        public static bool TryGetIndexOf<T>(this ReadOnlySpan<T> span, ReadOnlySpan<T> values, out int index, IEqualityComparer<T>? comparer = default)
+        public static bool TryGetIndex<T>(this ReadOnlySpan<T> span, ReadOnlySpan<T> values, out int index, IEqualityComparer<T>? comparer = default)
         {
             return (index = span.IndexOf(values, comparer)) >= 0;
         }
 
         [DebuggerStepThrough]
-        public static int LastIndexOf<T>(this ReadOnlySpan<T> span, int endOffset, T value, IEqualityComparer<T>? comparer = default)
-        {
-            return span[..^(endOffset + 1)].LastIndexOf(value, comparer);
-        }
-
-        [DebuggerStepThrough]
-        public static bool TryGetLastIndexOf<T>(this ReadOnlySpan<T> span, T value, out int index, IEqualityComparer<T>? comparer = default)
+        public static bool TryGetLastIndex<T>(this ReadOnlySpan<T> span, T value, out int index, IEqualityComparer<T>? comparer = default)
         {
             return (index = span.LastIndexOf(value, comparer)) >= 0;
         }
 
         [DebuggerStepThrough]
-        public static bool TryGetLastIndexOf<T>(this ReadOnlySpan<T> span, ReadOnlySpan<T> values, out int index, IEqualityComparer<T>? comparer = default)
+        public static bool TryGetLastIndex<T>(this ReadOnlySpan<T> span, ReadOnlySpan<T> values, out int index, IEqualityComparer<T>? comparer = default)
         {
             return (index = span.LastIndexOf(values, comparer)) >= 0;
         }
