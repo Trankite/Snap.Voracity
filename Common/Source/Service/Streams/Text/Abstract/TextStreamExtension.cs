@@ -52,12 +52,12 @@ namespace Common.Source.Service.Streams.Text.Abstract
 
         public static string? ReadLine(this ITextStream stream)
         {
-            try { return stream.Reader.ReadLine(); } catch { return string.Empty; }
+            return stream.Reader.ReadLine();
         }
 
         public static async ValueTask<string?> ReadLineAsync(this ITextStream stream, CancellationToken cancellationToken = default)
         {
-            try { return await stream.Reader.ReadLineAsync(cancellationToken).ConfigureAwait(false); } catch { return string.Empty; }
+            return await stream.Reader.ReadLineAsync(cancellationToken).ConfigureAwait(false);
         }
     }
 }

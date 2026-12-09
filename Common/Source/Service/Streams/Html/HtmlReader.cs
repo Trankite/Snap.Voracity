@@ -116,7 +116,7 @@ namespace Common.Source.Service.Streams.Html
                 blockSpan = blockSpan.TrimStart();
                 Reader.MoveOffset(blockMemory.Length - blockSpan.Length);
             }
-            if (blockSpan.TryGetIndexOf('<', out int index))
+            if (blockSpan.TryGetIndex('<', out int index))
             {
                 Reader.MoveOffset(index + 1);
                 ReadOnlySpan<char> current = blockSpan[..index].TrimEnd();
@@ -355,7 +355,7 @@ namespace Common.Source.Service.Streams.Html
         private CheckTicket<string> QuotationMarkContentSplice(ReadOnlyMemory<char> blockMemory)
         {
             ReadOnlySpan<char> blockSpan = blockMemory.Span;
-            if (blockSpan.TryGetIndexOf('"', out int index))
+            if (blockSpan.TryGetIndex('"', out int index))
             {
                 Reader.MoveOffset(index + 1);
                 return CheckTicket.Create(Builder.Complete(blockSpan[..index]));

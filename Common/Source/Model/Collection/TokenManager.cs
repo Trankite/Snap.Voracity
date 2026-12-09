@@ -5,7 +5,7 @@ namespace Common.Source.Model.Collection
 {
     public class TokenManager<T>
     {
-        private T[]? _Tokens;
+        private T[]? Table;
 
         private readonly string FilePath;
 
@@ -15,20 +15,20 @@ namespace Common.Source.Model.Collection
         {
             get
             {
-                if (_Tokens.IsNull())
+                if (Table.IsNotNull())
                 {
-                    try
-                    {
-                        _Tokens = Load();
-                    }
-                    catch
-                    {
-                        _Tokens = [];
-                    }
+                    return Table;
                 }
-                return _Tokens;
+                try
+                {
+                    return Table = Load();
+                }
+                catch
+                {
+                    return [];
+                }
             }
-            set => _Tokens = value;
+            set => Table = value;
         }
 
         public TokenManager(string filePath, IEqualityComparer<T>? comparer = default)
@@ -44,24 +44,28 @@ namespace Common.Source.Model.Collection
             return JsonSerializerExtension.Deserialize<T[]>(fileRead.Stream) ?? [];
         }
 
-        public void Save(T[] tokens)
+        public void Save()
         {
+            ArgumentNullException.ThrowIfNull(Table);
             using FileOpenWrite fileWrite = FileOpenWrite.Create(FilePath);
             fileWrite.ThrowIfFailed();
-            JsonSerializerExtension.Serialize(fileWrite.Stream, _Tokens = tokens);
+            JsonSerializerExtension.Serialize(fileWrite.Stream, Table);
         }
 
-        public void Update(T token)
+        public void Upsert(T token)
         {
-            if (Tokens.TryGetIndexOf(token, out int index, Comparer))
+            if (Table.IsNull())
             {
-                Tokens[index] = token;
+                Table = Load();
+            }
+            if (Table.TryGetIndex(token, out int index, Comparer))
+            {
+                Table[index] = token;
             }
             else
             {
-                Tokens = [.. Tokens, token];
+                Table = [.. Table, token];
             }
-            Save(Tokens);
         }
     }
 }

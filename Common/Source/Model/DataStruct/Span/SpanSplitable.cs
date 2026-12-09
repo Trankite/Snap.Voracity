@@ -42,7 +42,7 @@ namespace Common.Source.Model.DataStruct.Span
         {
             if (Offset < Content.Length)
             {
-                if (Content[Offset..].TryGetIndexOf(separator, out int index))
+                if (Content[Offset..].TryGetIndex(separator, out int index))
                 {
                     block = Content.Slice(Offset, index);
                     Offset += block.Length + separator.Length;

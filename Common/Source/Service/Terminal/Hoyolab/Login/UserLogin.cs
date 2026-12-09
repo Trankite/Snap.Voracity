@@ -1,5 +1,6 @@
 ﻿using Common.Source.Extension;
 using Common.Source.Factory.Serialize.Abstract;
+using Common.Source.Model.Collection;
 using Common.Source.Resource.Localization;
 using Common.Source.Service.Streams.Text.Abstract;
 using Common.Source.Service.Streams.Text.Interface;
@@ -81,7 +82,7 @@ namespace Common.Source.Service.Terminal.Hoyolab.Login
             textStream?.WriteLine(LocalString.ServiceTerminalHoyolabLoginUserLoginTryUpdate);
             try
             {
-                HoyolabTokenManage.Update(hoyolabToken);
+                HoyolabTokenManage.Manager.UpsertAndSave(hoyolabToken);
             }
             catch (Exception exception)
             {
