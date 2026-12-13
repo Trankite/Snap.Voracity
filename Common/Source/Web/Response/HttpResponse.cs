@@ -15,7 +15,6 @@ namespace Common.Source.Web.Response
 
         public ExceptionDispatchInfo? CapturedException { get; }
 
-        [MemberNotNullWhen(true, nameof(Body), nameof(Headers))]
         public bool IsReady => CapturedException.IsNull();
 
         public HttpResponse() { }
@@ -46,7 +45,7 @@ namespace Common.Source.Web.Response
 
         public override string ToString()
         {
-            return CapturedException.GetExceptionMessage(Body);
+            return CapturedException.IsNotNull() ? CapturedException.GetExceptionMessage(Body) : $"{Body}";
         }
     }
 }

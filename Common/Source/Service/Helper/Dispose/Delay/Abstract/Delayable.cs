@@ -14,7 +14,10 @@ namespace Common.Source.Service.Helper.Dispose.Delay.Abstract
         {
             public void Start() { }
 
-            public async ValueTask WaitAsync(CancellationToken cancellationToken = default) { }
+            public ValueTask WaitAsync(CancellationToken cancellationToken = default)
+            {
+                return ValueTask.CompletedTask;
+            }
         }
 
         static Delayable()

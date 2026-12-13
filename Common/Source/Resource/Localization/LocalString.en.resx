@@ -401,4 +401,7 @@ Use "{1}" access details</value>
   <data name="ServiceTerminalEHentaiEHentaiDownloadCanceled" xml:space="preserve">
     <value>The download task has been canceled</value>
   </data>
+  <data name="WebEHentaiDownloadSlideParserEmpty" xml:space="preserve">
+    <value>The gallery list is empty. Please check your login status</value>
+  </data>
 </root>

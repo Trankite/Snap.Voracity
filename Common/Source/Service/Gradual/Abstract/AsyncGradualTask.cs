@@ -19,7 +19,7 @@ namespace Common.Source.Service.Gradual.Abstract
             }
             catch (Exception exception)
             {
-                Status = FailedByException(exception);
+                Status = GradualFaulted(exception);
             }
         }
 
@@ -46,7 +46,7 @@ namespace Common.Source.Service.Gradual.Abstract
             }
             catch (Exception exception)
             {
-                Status = FailedByException(exception);
+                Status = GradualFaulted(exception);
             }
             finally
             {

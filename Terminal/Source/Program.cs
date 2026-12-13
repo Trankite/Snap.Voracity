@@ -10,22 +10,19 @@ namespace Terminal.Source
         [MTAThread]
         public static void Main(string[] options)
         {
+            AppSetting.OnTerminal = true;
+            CommandParser commandParser = new(options);
             TextStream textStream = TextStream.FromConsole();
-            if (!TerminalInvoke.Invoke(new CommandParser(options), textStream).Success)
+            if (!TerminalInvoke.Invoke(commandParser, textStream).Success)
             {
                 Environment.ExitCode = 1;
             }
             while (AppSetting.OnTerminal)
             {
                 textStream.Write("HOST>\x20");
-                CommandParser commandParser = CommandParser.Create(textStream.ReadLine());
+                commandParser = CommandParser.Create(textStream.ReadLine());
                 TerminalInvoke.Invoke(commandParser, textStream);
             }
-        }
-
-        static Program()
-        {
-            AppSetting.OnTerminal = true;
         }
     }
 }

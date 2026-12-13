@@ -60,7 +60,7 @@ namespace Common.Source.Web
             using GradualRefresher refresher = new(FileOpen.StartOrRetry());
             if (!FileOpen.IsReady)
             {
-                return FailedByException(FileOpen.CapturedException, FileOpen.Status.IsFaulted());
+                return GradualFaulted(FileOpen.CapturedException, FileOpen.Status.IsFaulted());
             }
             if (IsContinue && Status.IsCreated())
             {
@@ -71,7 +71,7 @@ namespace Common.Source.Web
             await httpContext.SendAsync(cancellationToken).ConfigureAwait(false);
             if (!httpContext.IsReady)
             {
-                return FailedByException(httpContext.CapturedException);
+                return GradualFaulted(httpContext.CapturedException);
             }
             if (httpContext.Response.StatusCode == HttpStatusCode.PartialContent)
             {
@@ -91,7 +91,7 @@ namespace Common.Source.Web
             }
             catch (Exception exception)
             {
-                return FailedByException(exception);
+                return GradualFaulted(exception);
             }
             finally
             {

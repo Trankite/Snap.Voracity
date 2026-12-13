@@ -68,6 +68,10 @@ namespace Common.Source.Web.EHentai.Download
             if (SlideParser.Status.IsRunnable())
             {
                 await SlideParser.StartOrRetryAsync(cancellationToken).ConfigureAwait(false);
+                if (SlideParser.CapturedException.IsNotNull())
+                {
+                    TextStream?.WriteLine(SlideParser.CapturedException.GetExceptionMessage());
+                }
             }
             Channel<EHentaiDownloadInfo> downloadChannel = Channel.CreateBounded<EHentaiDownloadInfo>(MaximumTaskCount);
             IAsyncEnumerable<EHentaiDownloadInfo> downloadSource = downloadChannel.Reader.ReadAllAsync(CancellationToken.None);
@@ -91,31 +95,30 @@ namespace Common.Source.Web.EHentai.Download
                 catch (Exception exception)
                 {
                     SlideParser.TicketQueue.Enqueue(slideTicket);
-                    WriteMessage(slideTicket.Index, exception.GetExceptionMessage());
+                    TicketMessageWrite(slideTicket, exception.GetExceptionMessage());
                 }
                 await Delayer.WaitAsync(cancellationToken).ConfigureAwait(false);
             }
             downloadChannel.Writer.Complete();
             await downloadTask.ConfigureAwait(false);
-            return SlideParser.TicketQueue.Count + DownloadQueue.Count > 0 ? GradualStatus.Running : SlideParser.Status;
+            return SlideParser.TicketQueue.Count == 0 && DownloadQueue.IsEmpty ? SlideParser.Status : GradualFaulted();
         }
 
         private async ValueTask DownloadFromSlideTicket(ChannelWriter<EHentaiDownloadInfo> channelWriter, QueueTicket<string> slideTicket, CancellationToken cancellationToken = default)
         {
-            Builder.SetRequestUri(slideTicket.Ticket);
-            WriteMessage(slideTicket.Index, slideTicket.Ticket);
-            HttpResponse<SlideInfo> response = await Builder.Create().SendAsync<SlideInfo>(cancellationToken).ConfigureAwait(false);
+            TicketMessageWrite(slideTicket);
+            using HttpRequestMessageBuilder request = Builder.SetRequestUri(slideTicket.Ticket).Create();
+            HttpResponse<SlideInfo> response = await request.SendAsync<SlideInfo>(cancellationToken).ConfigureAwait(false);
             response.ThrowIfFailed();
-            Uri imageUri = new(response.Body.ImageUrl);
             QueueTicket<string> imageTicket = QueueTicket.Create(slideTicket.Index, response.Body.ImageUrl);
-            string filePath = GetFilePath(FolderPath ??= GetFolderPath(response.Body.Title), imageUri, imageTicket.Index);
-            HttpDownloader downloader = HttpDownloader.Create(filePath, new HttpRequestMessageBuilderFactory().SetRequestUri(imageUri));
+            string filePath = GetFilePath(FolderPath ??= GetFolderPath(response.Body.Title), imageTicket.Ticket, imageTicket.Index);
+            HttpDownloader downloader = HttpDownloader.Create(filePath, new HttpRequestMessageBuilderFactory().SetRequestUri(imageTicket.Ticket));
             await CreateDownloadTask(channelWriter, new EHentaiDownloadInfo(downloader, imageTicket), cancellationToken).ConfigureAwait(false);
         }
 
         private async ValueTask CreateDownloadTask(ChannelWriter<EHentaiDownloadInfo> channelWriter, EHentaiDownloadInfo downloadInfo, CancellationToken cancellationToken = default)
         {
-            WriteMessage(downloadInfo.ImageTicket.Index, downloadInfo.ImageTicket.Ticket);
+            TicketMessageWrite(downloadInfo.ImageTicket);
             await channelWriter.WriteAsync(downloadInfo, cancellationToken).ConfigureAwait(false);
         }
 
@@ -125,7 +128,7 @@ namespace Common.Source.Web.EHentai.Download
             if (downloadInfo.Downloader.Status.IsRunnable())
             {
                 DownloadQueue.Enqueue(downloadInfo);
-                WriteMessage(downloadInfo.ImageTicket.Index, downloadInfo.Downloader.GetExceptionMessage());
+                TicketMessageWrite(downloadInfo.ImageTicket, downloadInfo.Downloader.GetExceptionMessage());
             }
         }
 
@@ -134,14 +137,14 @@ namespace Common.Source.Web.EHentai.Download
             return Path.Combine(LocalSetting.LocalPath, nameof(EHentai), FileHelper.GetSafeFileName(folderName));
         }
 
-        private static string GetFilePath(string folderPath, Uri uri, int index)
+        private static string GetFilePath(string folderPath, string url, int index)
         {
-            return Path.Combine(folderPath, $"{index}{uri.GetExtension()}");
+            return Path.Combine(folderPath, $"{index}{new Uri(url).GetExtension()}");
         }
 
-        private void WriteMessage(int index, string message)
+        private void TicketMessageWrite(QueueTicket<string> ticket, string? message = default)
         {
-            TextStream?.WriteLine($"[{index}/{Count}]\x20{message}");
+            TextStream?.WriteLine($"[{ticket.Index}/{Count}]\x20{(message ?? ticket.Ticket)}");
         }
     }
 }

@@ -15,23 +15,26 @@ namespace Common.Source.Web.EHentai.Gallery
             while ((await asyncEnumerator.TryMoveNextAsync().ConfigureAwait(false)).TryGetValue(out HtmlElement? htmlElement))
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (htmlElement.GetAttributeOrDefault(HtmlAttribute.Class) == "ptt")
+                if (htmlElement.GetAttributeOrDefault(HtmlAttribute.Id) == "gdt")
                 {
-                    if (htmlElement.Elements.TryGetFirst(out HtmlElement? tableElement))
+                    foreach (HtmlElement current in htmlElement.Elements)
                     {
-                        if (tableElement.Elements.TryGetLast(out HtmlElement? endedElement))
-                        {
-                            galleryFragment.IsEndOfPage = endedElement.GetAttributeOrDefault(HtmlAttribute.Class) == "ptdd";
-                        }
+                        galleryFragment.Images.Add(current.GetAttributeOrDefault(HtmlAttribute.Href).NotNull());
                     }
                 }
-                else if (htmlElement.GetAttributeOrDefault(HtmlAttribute.Id) == "gdt")
+                if (htmlElement.GetAttributeOrDefault(HtmlAttribute.Class) == "ptt")
                 {
-                    foreach (HtmlElement currentElement in htmlElement.Elements)
+                    HtmlElement? tableElement = htmlElement;
+                    while (tableElement.Elements.TryGetFirst(out tableElement))
                     {
-                        galleryFragment.Images.Add(currentElement.GetAttributeOrDefault(HtmlAttribute.Href).NotNull());
+                        if (tableElement.EqualsMarkup(HtmlMarkup.TableRow))
+                        {
+                            if (tableElement.Elements.TryGetLast(out HtmlElement? lastElement))
+                            {
+                                galleryFragment.IsEndOfPage = lastElement.GetAttributeOrDefault(HtmlAttribute.Class) == "ptdd";
+                            }
+                        }
                     }
-                    return galleryFragment;
                 }
             }
             return galleryFragment;

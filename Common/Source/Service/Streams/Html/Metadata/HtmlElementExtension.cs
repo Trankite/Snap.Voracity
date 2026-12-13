@@ -7,33 +7,39 @@ namespace Common.Source.Service.Streams.Html.Metadata
     public static class HtmlElementExtension
     {
         [DebuggerStepThrough]
-        public static HtmlElement SetAttribute(this HtmlElement element, HtmlAttribute attribute, string value)
+        public static HtmlElement SetAttribute(this HtmlElement htmlElement, HtmlAttribute attribute, string value)
         {
-            return element.Configure(element.Attributes[attribute.GetDescription()] = value);
+            return htmlElement.Configure(htmlElement.Attributes[attribute.GetDescription()] = value);
         }
 
         [DebuggerStepThrough]
-        public static bool RemoveAttribute(this HtmlElement element, HtmlAttribute attribute)
+        public static bool RemoveAttribute(this HtmlElement htmlElement, HtmlAttribute attribute)
         {
-            return element.Attributes.Remove(attribute.GetDescription());
+            return htmlElement.Attributes.Remove(attribute.GetDescription());
         }
 
         [DebuggerStepThrough]
-        public static bool TryGetAttribute(this HtmlElement element, HtmlAttribute attribute, [NotNullWhen(true)] out string? value)
+        public static bool TryGetAttribute(this HtmlElement htmlElement, HtmlAttribute attribute, [NotNullWhen(true)] out string? value)
         {
-            return element.Attributes.TryGetValue(attribute.GetDescription(), out value);
+            return htmlElement.Attributes.TryGetValue(attribute.GetDescription(), out value);
         }
 
         [DebuggerStepThrough]
-        public static string? GetAttributeOrDefault(this HtmlElement element, HtmlAttribute attribute)
+        public static string? GetAttributeOrDefault(this HtmlElement htmlElement, HtmlAttribute attribute)
         {
-            return element.Attributes.GetValueOrDefault(attribute.GetDescription());
+            return htmlElement.Attributes.GetValueOrDefault(attribute.GetDescription());
         }
 
         [DebuggerStepThrough]
-        public static string GetAttributeOrDefault(this HtmlElement element, HtmlAttribute attribute, string defaultValue)
+        public static string GetAttributeOrDefault(this HtmlElement htmlElement, HtmlAttribute attribute, string defaultValue)
         {
-            return GetAttributeOrDefault(element, attribute) ?? defaultValue;
+            return GetAttributeOrDefault(htmlElement, attribute) ?? defaultValue;
+        }
+
+        [DebuggerStepThrough]
+        public static bool EqualsMarkup(this HtmlElement htmlElement, HtmlMarkup htmlMarkup)
+        {
+            return htmlElement.Name.EqualsIgnoreCase(htmlMarkup.GetDescription());
         }
     }
 }

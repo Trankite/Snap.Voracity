@@ -1,5 +1,6 @@
 ﻿using Common.Source.Extension;
 using Common.Source.Model.DataStruct.Ticket;
+using Common.Source.Resource.Localization;
 using Common.Source.Service.Gradual.Abstract;
 using Common.Source.Service.Gradual.Metadata;
 using Common.Source.Service.Helper.Dispose.Delay.Abstract;
@@ -41,7 +42,8 @@ namespace Common.Source.Web.EHentai.Download
 
         protected override void RefreshOverride()
         {
-            Index = Count = 0;
+            Index = default;
+            Count = default;
             TicketQueue.Clear();
         }
 
@@ -52,13 +54,16 @@ namespace Common.Source.Web.EHentai.Download
                 Delayer.Start();
                 Builder.SetPage(Index);
                 using HttpRequestMessageBuilder builder = Builder.Create();
-                WriteMessage(builder.RequestUri?.ToString());
+                TextStream?.WriteLine($"[{Index + 1}]\x20{builder.RequestUri}");
                 HttpResponse<GalleryFragment> response = await builder.SendAsync<GalleryFragment>(cancellationToken).ConfigureAwait(false);
                 await Delayer.WaitAsync(cancellationToken).ConfigureAwait(false);
                 if (response.Body.IsNull())
                 {
-                    WriteMessage(response.GetExceptionMessage());
-                    return FailedByException(response.CapturedException);
+                    return GradualFaulted(response.CapturedException);
+                }
+                if (response.Body.Images.Count == 0)
+                {
+                    return GradualFaulted(new InvalidOperationException(LocalString.WebEHentaiDownloadSlideParserEmpty).DispatchCapture(true));
                 }
                 foreach (string imageUrl in response.Body.Images)
                 {
@@ -70,12 +75,11 @@ namespace Common.Source.Web.EHentai.Download
                     return GradualStatus.Completed;
                 }
             }
-            throw new OperationCanceledException(cancellationToken);
+            return GradualFaulted(new OperationCanceledException(cancellationToken).DispatchCapture(true));
         }
 
         private void WriteMessage(string? message)
         {
-            TextStream?.WriteLine($"[{Index + 1}]\x20{message}");
         }
     }
 }
