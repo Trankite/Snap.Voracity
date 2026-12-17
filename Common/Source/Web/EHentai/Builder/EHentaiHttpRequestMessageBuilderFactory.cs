@@ -9,7 +9,7 @@ namespace Common.Source.Web.EHentai.Builder
 
         public EHentaiHttpRequestMessageBuilderFactory() { }
 
-        public EHentaiHttpRequestMessageBuilderFactory(EHentaiToken ehentaiToken)
+        public EHentaiHttpRequestMessageBuilderFactory(EHentaiToken? ehentaiToken)
         {
             EHentaiToken = ehentaiToken;
         }

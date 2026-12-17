@@ -8,12 +8,12 @@ using Common.Source.Service.Helper;
 using Common.Source.Service.Helper.Dispose.Delay.Interface;
 using Common.Source.Service.Streams.Text.Abstract;
 using Common.Source.Service.Streams.Text.Interface;
-using Common.Source.Web.EHentai.Builder;
 using Common.Source.Web.EHentai.Slide;
 using Common.Source.Web.Request.Abstract;
 using Common.Source.Web.Request.Builder.Abstract;
 using Common.Source.Web.Response;
 using System.Collections.Concurrent;
+using System.Net;
 using System.Threading.Channels;
 
 namespace Common.Source.Web.EHentai.Download
@@ -22,104 +22,119 @@ namespace Common.Source.Web.EHentai.Download
     {
         private const int MaximumTaskCount = 5;
 
-        private readonly EHentaiSlideParser SlideParser;
+        private readonly EHentaiSlideParser Parser;
 
-        private readonly SlideRequestBuilderFactory Builder = new();
+        private readonly SlideRequestBuilderFactory Builder;
 
-        private readonly ConcurrentQueue<EHentaiDownloadInfo> DownloadQueue = new();
+        private readonly ConcurrentQueue<EHentaiDownloadInfo> DownloadQueue = [];
+
+        private readonly Queue<int> SlideQueue = [];
 
         public IDelayer Delayer
         {
-            get => SlideParser.Delayer;
-            set => SlideParser.Delayer = value;
+            get => Parser.Delayer;
+            set => Parser.Delayer = value;
         }
 
-        public ITextStream? TextStream { get; set; }
+        public ITextStream? TextStream
+        {
+            get => Parser.TextStream;
+            set => Parser.TextStream = value;
+        }
 
-        public int Count => SlideParser.Count;
+        public int Count => Parser.Count;
 
         public string? FolderPath { get; private set; }
 
-        private EHentaiDownloader(EHentaiSlideParser slideParser, EHentaiToken? ehentaiToken = default, ITextStream? textStream = default)
+        private EHentaiDownloader(EHentaiSlideParser parser, SlideRequestBuilderFactory builder)
         {
-            SlideParser = slideParser;
-            Builder.SetEHentaiToken(ehentaiToken);
-            TextStream = textStream;
+            Parser = parser;
+            Builder = builder;
         }
 
         public static EHentaiDownloader Create(Uri galleryUri, EHentaiToken? ehentaiToken = default, ITextStream? textStream = default)
         {
-            return new EHentaiDownloader(new EHentaiSlideParser(galleryUri, ehentaiToken, textStream), ehentaiToken, textStream);
+            return new EHentaiDownloader(EHentaiSlideParser.Create(galleryUri, ehentaiToken, textStream), new SlideRequestBuilderFactory(ehentaiToken));
         }
 
-        protected override async ValueTask<GradualStatus> RetryAsyncOverride(CancellationToken cancellationToken = default)
+        protected override ValueTask<GradualStatus> RetryAsyncOverride(CancellationToken cancellationToken = default)
         {
-            return await Download(cancellationToken).ConfigureAwait(false);
+            return Download(cancellationToken);
         }
 
         protected override void RefreshOverride()
         {
-            SlideParser.Refresh();
+            Parser.Refresh();
+            SlideQueue.Clear();
             DownloadQueue.Clear();
+            FolderPath = default;
         }
 
         private async ValueTask<GradualStatus> Download(CancellationToken cancellationToken = default)
         {
-            if (SlideParser.Status.IsRunnable())
+            if (Parser.Status.IsRunnable())
             {
-                await SlideParser.StartOrRetryAsync(cancellationToken).ConfigureAwait(false);
-                if (SlideParser.CapturedException.IsNotNull())
+                int index = Parser.Count - 1;
+                await Parser.StartOrRetryAsync(cancellationToken).ConfigureAwait(false);
+                while (++index < Parser.Count)
                 {
-                    TextStream?.WriteLine(SlideParser.CapturedException.GetExceptionMessage());
+                    SlideQueue.Enqueue(index);
+                }
+                if (Parser.CapturedException.IsNotNull())
+                {
+                    TextStream?.WriteLine(Parser.CapturedException.GetExceptionMessage());
                 }
             }
-            Channel<EHentaiDownloadInfo> downloadChannel = Channel.CreateBounded<EHentaiDownloadInfo>(MaximumTaskCount);
-            IAsyncEnumerable<EHentaiDownloadInfo> downloadSource = downloadChannel.Reader.ReadAllAsync(CancellationToken.None);
-            ParallelOptions parallelOptions = ParallelHelper.CreateOptions(MaximumTaskCount, default, cancellationToken);
-            Task downloadTask = Parallel.ForEachAsync(downloadSource, parallelOptions, DownloadFormDownloadInfo);
+            Channel<EHentaiDownloadInfo> channel = Channel.CreateBounded<EHentaiDownloadInfo>(MaximumTaskCount);
+            IAsyncEnumerable<EHentaiDownloadInfo> source = channel.Reader.ReadAllAsync(CancellationToken.None);
+            ParallelOptions options = ParallelHelper.CreateOptions(MaximumTaskCount, default, cancellationToken);
+            Task downloadTask = Parallel.ForEachAsync(source, options, DownloadFormDownloadInfo);
             for (int i = DownloadQueue.Count; i > 0 && !cancellationToken.IsCancellationRequested; i--)
             {
                 if (DownloadQueue.TryDequeue(out EHentaiDownloadInfo? downloadInfo))
                 {
-                    await CreateDownloadTask(downloadChannel.Writer, downloadInfo, cancellationToken).ConfigureAwait(false);
+                    await CreateDownloadTask(channel.Writer, downloadInfo, cancellationToken).ConfigureAwait(false);
                 }
             }
-            for (int i = SlideParser.TicketQueue.Count; i > 0 && !cancellationToken.IsCancellationRequested; i--)
+            for (int i = SlideQueue.Count; i > 0 && !cancellationToken.IsCancellationRequested; i--)
             {
                 Delayer.Start();
-                QueueTicket<string> slideTicket = SlideParser.TicketQueue.Dequeue();
+                int index = SlideQueue.Dequeue();
+                QueueTicket<string> ticket = QueueTicket.Create(index + 1, Parser[index]);
+                TicketMessageWrite(ticket);
                 try
                 {
-                    await DownloadFromSlideTicket(downloadChannel.Writer, slideTicket, cancellationToken).ConfigureAwait(false);
+                    await DownloadFromSlideTicket(channel.Writer, ticket, cancellationToken).ConfigureAwait(false);
                 }
                 catch (Exception exception)
                 {
-                    SlideParser.TicketQueue.Enqueue(slideTicket);
-                    TicketMessageWrite(slideTicket, exception.GetExceptionMessage());
+                    SlideQueue.Enqueue(index);
+                    TicketMessageWrite(ticket, exception.GetExceptionMessage());
                 }
                 await Delayer.WaitAsync(cancellationToken).ConfigureAwait(false);
             }
-            downloadChannel.Writer.Complete();
+            channel.Writer.Complete();
             await downloadTask.ConfigureAwait(false);
-            return SlideParser.TicketQueue.Count == 0 && DownloadQueue.IsEmpty ? SlideParser.Status : GradualFaulted();
+            return SlideQueue.Count == 0 && DownloadQueue.IsEmpty ? Parser.Status : GradualFaulted();
         }
 
         private async ValueTask DownloadFromSlideTicket(ChannelWriter<EHentaiDownloadInfo> channelWriter, QueueTicket<string> slideTicket, CancellationToken cancellationToken = default)
         {
-            TicketMessageWrite(slideTicket);
             using HttpRequestMessageBuilder request = Builder.SetRequestUri(slideTicket.Ticket).Create();
             HttpResponse<SlideInfo> response = await request.SendAsync<SlideInfo>(cancellationToken).ConfigureAwait(false);
             response.ThrowIfFailed();
+            FolderPath ??= GetFolderPath(WebUtility.HtmlDecode(response.Body.Title));
             QueueTicket<string> imageTicket = QueueTicket.Create(slideTicket.Index, response.Body.ImageUrl);
-            string filePath = GetFilePath(FolderPath ??= GetFolderPath(response.Body.Title), imageTicket.Ticket, imageTicket.Index);
-            HttpDownloader downloader = HttpDownloader.Create(filePath, new HttpRequestMessageBuilderFactory().SetRequestUri(imageTicket.Ticket));
+            string filePath = GetFilePath(FolderPath, imageTicket);
+            HttpRequestMessageBuilderFactory builder = new HttpRequestMessageBuilderFactory().SetRequestUri(imageTicket.Ticket);
+            HttpDownloader downloader = HttpDownloader.Create(filePath, builder);
             await CreateDownloadTask(channelWriter, new EHentaiDownloadInfo(downloader, imageTicket), cancellationToken).ConfigureAwait(false);
         }
 
-        private async ValueTask CreateDownloadTask(ChannelWriter<EHentaiDownloadInfo> channelWriter, EHentaiDownloadInfo downloadInfo, CancellationToken cancellationToken = default)
+        private ValueTask CreateDownloadTask(ChannelWriter<EHentaiDownloadInfo> channelWriter, EHentaiDownloadInfo downloadInfo, CancellationToken cancellationToken = default)
         {
             TicketMessageWrite(downloadInfo.ImageTicket);
-            await channelWriter.WriteAsync(downloadInfo, cancellationToken).ConfigureAwait(false);
+            return channelWriter.WriteAsync(downloadInfo, cancellationToken);
         }
 
         private async ValueTask DownloadFormDownloadInfo(EHentaiDownloadInfo downloadInfo, CancellationToken cancellationToken = default)
@@ -137,9 +152,9 @@ namespace Common.Source.Web.EHentai.Download
             return Path.Combine(LocalSetting.LocalPath, nameof(EHentai), FileHelper.GetSafeFileName(folderName));
         }
 
-        private static string GetFilePath(string folderPath, string url, int index)
+        private static string GetFilePath(string folderPath, QueueTicket<string> ticket)
         {
-            return Path.Combine(folderPath, $"{index}{new Uri(url).GetExtension()}");
+            return Path.Combine(folderPath, $"{ticket.Index}{new Uri(ticket.Ticket).GetExtension()}");
         }
 
         private void TicketMessageWrite(QueueTicket<string> ticket, string? message = default)
