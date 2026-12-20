@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
+using System.Threading.Channels;
 
 namespace Common.Source.Extension
 {
@@ -47,36 +48,6 @@ namespace Common.Source.Extension
         public static Span<T> AsSpan<T>(this List<T> value)
         {
             return CollectionsMarshal.AsSpan(value);
-        }
-
-        [DebuggerStepThrough]
-        public static bool Exists<T>(this IEnumerable<T> array, params T[] values)
-        {
-            return values.Any(array.Contains);
-        }
-
-        [DebuggerStepThrough]
-        public static int ClampIndex(this Array source, int index)
-        {
-            return ComparableExtension.Clamp(index, 0, source.Length - 1);
-        }
-
-        [DebuggerStepThrough]
-        public static int ClampCount(this Array source, int index, int count)
-        {
-            return ComparableExtension.Clamp(source.Length - index, 0, count);
-        }
-
-        [DebuggerStepThrough]
-        public static void SafeCopyTo(this Array soure, Array destination)
-        {
-            Array.Copy(soure, destination, Math.Min(soure.Length, destination.Length));
-        }
-
-        [DebuggerStepThrough]
-        public static void SafeCopyTo(this Array soure, Array destination, int soureIndex = default, int destinationIndex = default)
-        {
-            Array.Copy(soure, soureIndex, destination, destinationIndex, Math.Min(soure.Length - soureIndex, destination.Length - destinationIndex));
         }
 
         [DebuggerStepThrough]

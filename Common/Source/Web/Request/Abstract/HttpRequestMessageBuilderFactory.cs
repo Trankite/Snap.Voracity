@@ -22,6 +22,21 @@ namespace Common.Source.Web.Request.Abstract
             HttpContentSerializer = httpContentSerializer;
         }
 
+        public HttpRequestMessageBuilderFactory(Uri? requestUri) : this()
+        {
+            RequestUri = requestUri;
+        }
+
+        public HttpRequestMessageBuilderFactory(Uri? requestUri, HttpMethod method) : this(requestUri)
+        {
+            Method = method;
+        }
+
+        public HttpRequestMessageBuilderFactory(Uri? requestUri, HttpMethod method, IHttpContentSerializer httpContentSerializer) : this(requestUri, method)
+        {
+            HttpContentSerializer = httpContentSerializer;
+        }
+
         public HttpRequestMessageBuilder Create()
         {
             return new HttpRequestMessageBuilder(HttpContentSerializer).SetRequestUri(RequestUri).SetMethod(Method);

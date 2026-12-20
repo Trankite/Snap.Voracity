@@ -51,7 +51,7 @@ namespace Common.Source.Service
         [DebuggerStepThrough]
         public static string GetExtensionName(string? filePath)
         {
-            return Path.GetExtension(filePath).Captured(extension => extension.IsNotNull() && extension.Length >= 1 ? extension[1..] : string.Empty);
+            return Path.GetExtension(filePath).NotNull().OutSender(out string extension).Length >= 1 ? extension[1..] : string.Empty;
         }
 
         [DebuggerStepThrough]
